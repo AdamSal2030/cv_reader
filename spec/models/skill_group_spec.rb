@@ -1,5 +1,18 @@
 require "rails_helper"
 
+# == Schema Information
+#
+# Table name: skill_groups
+#
+#  id         :bigint           not null, primary key
+#  name       :string           not null
+#  created_at :datetime         not null
+#  updated_at :datetime         not null
+#
+# Indexes
+#
+#  index_skill_groups_on_name  (name) UNIQUE
+#
 RSpec.describe SkillGroup, type: :model do
   subject { build(:skill_group) }
 

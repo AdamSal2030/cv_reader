@@ -112,3 +112,19 @@ textarea.form-control { height: auto; }
 
 .text-muted { color: #777; }
 .text-center { text-align: center; }
+
+/* CV upload dropzone */
+.dropzone {
+  border: 2px dashed #ccc;
+  border-radius: 4px;
+  padding: 30px 20px;
+  text-align: center;
+  background-color: #fafafa;
+  cursor: pointer;
+}
+.dropzone--active { border-color: #337ab7; background-color: #eef5fb; }
+.dropzone-prompt { font-size: 16px; margin-bottom: 5px; }
+.dropzone .link { color: #337ab7; text-decoration: underline; }
+.dropzone-input { display: none; }
+.consent-label { font-weight: normal; }
+.consent-label input { margin-right: 6px; }
