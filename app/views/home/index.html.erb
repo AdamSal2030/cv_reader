@@ -1,0 +1,10 @@
+<section class="hero">
+  <h1>DentLink</h1>
+  <p>Upload your CV and we'll fill in as much of your candidate profile as possible. You review and edit everything before saving.</p>
+
+  <% if authenticated? %>
+    <%= button_to "Sign out", session_path, method: :delete %>
+  <% else %>
+    <%= link_to "Sign in", new_session_path %>
+  <% end %>
+</section>

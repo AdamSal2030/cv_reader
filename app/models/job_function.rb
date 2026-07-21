@@ -22,4 +22,8 @@
 #
 class JobFunction < ApplicationRecord
   belongs_to :skill_group
+  has_many :candidate_profiles, dependent: :restrict_with_error
+
+  validates :name, presence: true
+  validates :key, presence: true, uniqueness: true
 end

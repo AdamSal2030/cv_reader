@@ -45,10 +45,31 @@ candidate_profile ── picks many regions / employment_types / languages (join
                  └── has_many educations, work_experiences, candidate_documents
 ```
 
-## Status
+## Core, child & join tables
+
+| Table | Role | Notes |
+|-------|------|-------|
+| `candidate_profiles` | The spine — `belongs_to :user` (unique) | Personal / prefs / comp / availability fields; enums `search_status`, `big_registration_status`, `onboarding_status`; array cols `available_days`, `transport_types`; `extraction_metadata` jsonb |
+| `candidate_documents` | Uploaded CV — `has_one_attached :file` | enum `parsing_status` (pending/processing/completed/failed); `raw_extraction` jsonb |
+| `educations` | Multiple education records | enum `level` (mbo/hbo/bachelor/master/doctor/course) |
+| `work_experiences` | Multiple jobs | `current_job` boolean |
+| `candidate_skills` | Candidate ↔ Skill | `skill_id` nullable + `custom_name` for unknown skills; enum `source` (extracted/manual) |
+| `candidate_languages` | Candidate ↔ Language | `level` per link (B2/native…) |
+| `candidate_regions` | Candidate ↔ Region | unique per pair |
+| `candidate_employment_types` | Candidate ↔ EmploymentType | unique per pair |
+
+**Validation strategy:** models carry data-integrity rules (FK presence, enums,
+"skill or custom name" on `candidate_skills`). Business "required field" rules
+(§8) run as a **completion-context** validation at final submit, so the parser
+can persist partial data mid-onboarding.
+
+## Status — data model complete ✅
 
 - [x] Reference tables (job_functions, skill_groups, skills, regions, employment_types, languages)
-- [ ] `candidate_profile` (belongs_to user)
-- [ ] `candidate_document` (Active Storage)
-- [ ] `education`, `work_experience`
-- [ ] Join tables (candidate_skills, candidate_languages, candidate_regions, candidate_employment_types)
+- [x] `candidate_profile` (belongs_to user, enums, arrays, jsonb)
+- [x] `candidate_document` (Active Storage, parsing_status, raw_extraction)
+- [x] `education`, `work_experience`
+- [x] Join tables (candidate_skills, candidate_languages, candidate_regions, candidate_employment_types)
+- [x] Associations wired + verified (full graph persists)
+- [ ] Reference-data seeds (next)
+- [ ] `api_tokens` (deferred to the external API module)
