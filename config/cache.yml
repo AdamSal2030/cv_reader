@@ -12,5 +12,7 @@ test:
   <<: *default
 
 production:
-  database: cache
+  # Not actively used (cache_store is :memory_store in production), but the
+  # solid_cache gem still wires a connection at boot — point it at the primary db.
+  database: primary
   <<: *default
