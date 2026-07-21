@@ -4,7 +4,7 @@
 #
 #  id                   :bigint           not null, primary key
 #  custom_name          :string
-#  source               :integer          default(0), not null
+#  source               :integer          default("extracted"), not null
 #  created_at           :datetime         not null
 #  updated_at           :datetime         not null
 #  candidate_profile_id :bigint           not null

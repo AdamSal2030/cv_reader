@@ -1,0 +1,35 @@
+<% content_for :title, "Analyzing your CV — DentLink" %>
+
+<div class="panel">
+  <div class="panel-heading">Step 1 of 2 &mdash; Analyzing your CV</div>
+  <div class="panel-body text-center">
+    <% if @document.parsing_status_completed? %>
+      <div class="alert alert-success">Your CV has been processed.</div>
+      <p>
+        <%= link_to "Continue to your profile", edit_candidate_profile_path,
+              class: "btn btn-primary btn-lg" %>
+      </p>
+    <% elsif @document.parsing_status_failed? %>
+      <div class="alert alert-danger">
+        We couldn't read your CV automatically &mdash; no problem, you can fill in
+        your profile manually.
+      </div>
+      <p>
+        <%= link_to "Continue manually", edit_candidate_profile_path,
+              class: "btn btn-primary btn-lg" %>
+      </p>
+    <% else %>
+      <div data-controller="poll" style="padding: 20px 0;">
+        <p style="font-size: 16px;">
+          Analyzing <strong><%= @document.original_filename %></strong>&hellip;
+        </p>
+        <p class="text-muted">
+          This usually takes a few seconds. The page refreshes automatically.
+        </p>
+      </div>
+      <p class="text-muted" style="margin-top: 15px;">
+        <%= link_to "Skip and fill in manually", edit_candidate_profile_path %>
+      </p>
+    <% end %>
+  </div>
+</div>

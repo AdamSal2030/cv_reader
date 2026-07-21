@@ -71,5 +71,5 @@ can persist partial data mid-onboarding.
 - [x] `education`, `work_experience`
 - [x] Join tables (candidate_skills, candidate_languages, candidate_regions, candidate_employment_types)
 - [x] Associations wired + verified (full graph persists)
-- [ ] Reference-data seeds (next)
+- [x] Reference-data seeds (`db/seeds.rb` — idempotent: 6 skill groups, 24 skills, 10 job functions, 4 employment types, 12 regions, 11 languages)
 - [ ] `api_tokens` (deferred to the external API module)

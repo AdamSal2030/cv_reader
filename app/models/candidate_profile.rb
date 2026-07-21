@@ -21,7 +21,7 @@
 #  max_travel_time         :integer
 #  motivation              :text
 #  notice_period           :string
-#  onboarding_status       :integer          default(0), not null
+#  onboarding_status       :integer          default("uploading"), not null
 #  phone                   :string
 #  professional_summary    :text
 #  reason_for_looking      :text

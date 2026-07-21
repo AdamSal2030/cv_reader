@@ -9,7 +9,9 @@
     </p>
 
     <% if authenticated? %>
-      <p>You're signed in. Your onboarding starts here.</p>
+      <p style="margin-top: 25px;">
+        <%= link_to "Upload your CV", new_candidate_document_path, class: "btn btn-primary btn-lg" %>
+      </p>
     <% else %>
       <p style="margin-top: 25px;">
         <%= link_to "Get started", new_registration_path, class: "btn btn-primary btn-lg" %>
