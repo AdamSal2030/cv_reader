@@ -57,6 +57,9 @@ end
 group :development do
   # Use console on exceptions pages [https://github.com/rails/web-console]
   gem "web-console"
+
+  # Annotate models with the database schema as a comment block [https://github.com/drwl/annotaterb]
+  gem "annotaterb"
 end
 
 group :test do
