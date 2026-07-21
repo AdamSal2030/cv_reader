@@ -77,6 +77,54 @@ admin.password = "12345678" if admin.new_record?
 admin.admin = true
 admin.save!
 
+# --- Sample candidates (so the admin view has data to browse) ---
+SAMPLE_CANDIDATES = [
+  { first_name: "Anke", last_name: "de Vries", city: "Utrecht", job: "dental_hygienist", years: 8,
+    search: "active", skills: [ "Periodontology", "Scaling", "Prevention" ], regions: [ "Utrecht", "Gelderland" ],
+    employment: [ "employed" ], languages: [ "Dutch", "English" ], days: %w[monday tuesday wednesday] },
+  { first_name: "Jeroen", last_name: "Bakker", city: "Amsterdam", job: "general_dentist", years: 12,
+    search: "passive", skills: [ "Endodontics", "Restorative dentistry", "Aligners" ], regions: [ "Noord-Holland" ],
+    employment: [ "self_employed" ], languages: [ "Dutch", "English", "German" ], days: %w[monday tuesday thursday friday] },
+  { first_name: "Fatima", last_name: "El Amrani", city: "Rotterdam", job: "dental_assistant", years: 4,
+    search: "active", skills: [ "Chairside assistance", "Sterilization" ], regions: [ "Zuid-Holland" ],
+    employment: [ "employed", "temporary" ], languages: [ "Dutch", "Arabic", "English" ], days: %w[wednesday thursday friday] },
+  { first_name: "Sophie", last_name: "Jansen", city: "Eindhoven", job: "practice_manager", years: 10,
+    search: "passive", skills: [ "Team management", "Scheduling", "HR" ], regions: [ "Noord-Brabant" ],
+    employment: [ "employed" ], languages: [ "Dutch", "English" ], days: %w[monday tuesday wednesday thursday friday] },
+  { first_name: "Lucas", last_name: "Meijer", city: "Groningen", job: "dental_technician", years: 6,
+    search: "active", skills: [ "Prosthetics", "CAD/CAM" ], regions: [ "Groningen", "Drenthe" ],
+    employment: [ "employed" ], languages: [ "Dutch" ], days: %w[monday tuesday wednesday thursday] },
+  { first_name: "Emma", last_name: "Visser", city: "Utrecht", job: "front_office", years: 3,
+    search: "active", skills: [ "Planning", "Phone handling", "Patient communication" ], regions: [ "Utrecht" ],
+    employment: [ "employed" ], languages: [ "Dutch", "English" ], days: %w[monday wednesday friday] }
+].freeze
+
+SAMPLE_CANDIDATES.each_with_index do |attrs, index|
+  email = "candidate#{index + 1}@example.com"
+  user = User.find_or_initialize_by(email_address: email)
+  user.password = "password123" if user.new_record?
+  user.save!
+
+  profile = user.candidate_profile || user.build_candidate_profile
+  profile.assign_attributes(
+    first_name: attrs[:first_name], last_name: attrs[:last_name], email: email,
+    phone: "+31 6 1000 000#{index}", city: attrs[:city], country: "Netherlands",
+    job_function: JobFunction.find_by(key: attrs[:job]), years_experience: attrs[:years],
+    search_status: attrs[:search], max_travel_time: 30, available_from: Date.current,
+    available_days: attrs[:days], consent: true, onboarding_status: :completed,
+    professional_summary: "#{attrs[:first_name]} is a #{attrs[:job].humanize.downcase} with #{attrs[:years]} years of experience."
+  )
+  profile.save!(validate: false)
+
+  profile.regions = Region.where(name: attrs[:regions])
+  profile.employment_types = EmploymentType.where(key: attrs[:employment])
+  profile.languages = Language.where(name: attrs[:languages])
+  profile.candidate_skills.destroy_all
+  Skill.where(name: attrs[:skills]).find_each do |skill|
+    profile.candidate_skills.create!(skill: skill, source: :extracted)
+  end
+end
+
 puts "Seeded reference data:"
 puts "  Skill groups:     #{SkillGroup.count}"
 puts "  Skills:           #{Skill.count}"
@@ -85,3 +133,4 @@ puts "  Employment types: #{EmploymentType.count}"
 puts "  Regions:          #{Region.count}"
 puts "  Languages:        #{Language.count}"
 puts "  Admin user:       #{admin.email_address}"
+puts "  Sample candidates: #{CandidateProfile.count}"

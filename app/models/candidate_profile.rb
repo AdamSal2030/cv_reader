@@ -68,6 +68,29 @@ class CandidateProfile < ApplicationRecord
        prefix: true
   enum :onboarding_status, { uploading: 0, parsing: 1, reviewing: 2, completed: 3 }, prefix: true
 
-  # Business "required field" validations run at final submit (completion context),
-  # not on every save, so the parser can persist partial data during onboarding.
+  REQUIRED_ON_COMPLETION = {
+    first_name: "First name", last_name: "Last name", email: "Email",
+    phone: "Phone number", city: "City", max_travel_time: "Maximum travel time",
+    years_experience: "Years of experience"
+  }.freeze
+
+  # Business "required field" rules (§8) run only when the candidate submits the
+  # final profile, so the parser can persist partial data during onboarding.
+  validates :job_function, presence: true, if: :onboarding_status_completed?
+  validate :required_fields_present, if: :onboarding_status_completed?
+
+  def display_name
+    [ first_name, last_name ].compact_blank.join(" ").presence || email.presence || "Candidate ##{id}"
+  end
+
+  private
+
+  def required_fields_present
+    REQUIRED_ON_COMPLETION.each do |field, label|
+      errors.add(:base, "#{label} is required") if self[field].blank?
+    end
+    errors.add(:base, "Select at least one preferred region") if regions.empty?
+    errors.add(:base, "Select at least one employment type") if employment_types.empty?
+    errors.add(:base, "Select at least one available working day") if available_days.compact_blank.empty?
+  end
 end

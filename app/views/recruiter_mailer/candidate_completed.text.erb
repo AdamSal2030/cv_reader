@@ -1,0 +1,11 @@
+New candidate profile completed
+
+A candidate has finished onboarding on DentLink.
+
+Name:               <%= @profile.display_name %>
+Email:              <%= @profile.email %>
+Phone:              <%= @profile.phone %>
+City:               <%= @profile.city %>
+Desired function:   <%= @profile.job_function&.name %>
+Years of experience: <%= @profile.years_experience %>
+Skills:             <%= @profile.candidate_skills.count %>

@@ -14,8 +14,8 @@
     <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
     <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
 
-    <link rel="icon" href="/tooth.png" type="image/png">
-    <link rel="apple-touch-icon" href="/tooth.png">
+    <link rel="icon" href="/tooth_rename.png" type="image/png">
+    <link rel="apple-touch-icon" href="/tooth_rename.png">
 
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
@@ -28,6 +28,7 @@
         <%= link_to "DentLink", root_path, class: "navbar-brand" %>
         <div class="navbar-nav">
           <% if authenticated? %>
+            <span class="navbar-email"><%= Current.user.email_address %></span>
             <%= button_to "Sign out", session_path, method: :delete, class: "btn btn-default" %>
           <% else %>
             <%= link_to "Sign in", new_session_path %>

@@ -1,13 +1,284 @@
 <% content_for :title, "Your profile — DentLink" %>
+<% profile = @candidate_profile %>
 
-<div class="panel">
-  <div class="panel-heading">Step 2 of 2 &mdash; Review &amp; complete your profile</div>
-  <div class="panel-body">
-    <div class="alert alert-info">
-      The full review form is coming next. Your CV has been uploaded, and in the
-      next module its details will pre-fill the profile sections here for you to
-      check, correct, and complete.
-    </div>
-    <p class="text-muted">Signed in as <%= Current.user.email_address %>.</p>
+<h1>Review &amp; complete your profile</h1>
+<p class="text-muted">
+  We pre-filled what we could from your CV. Check the
+  <span class="badge badge-check">Please check</span> fields, fill in anything
+  <span class="badge badge-missing">Missing</span>, then save.
+</p>
+
+<% if profile.errors.any? %>
+  <div class="alert alert-danger">
+    <strong>Please fix the following before completing:</strong>
+    <ul>
+      <% profile.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
   </div>
-</div>
+<% end %>
+
+<%= form_with model: profile, url: candidate_profile_path, method: :patch,
+      data: { controller: "profile-form" } do |form| %>
+
+  <%# 1. Personal details %>
+  <div class="panel">
+    <div class="panel-heading">1. Personal details</div>
+    <div class="panel-body">
+      <% %i[first_name last_name email phone city country].each do |field| %>
+        <div class="form-group">
+          <%= form.label field %> <%= extraction_badge(profile, field) %>
+          <%= form.text_field field, class: "form-control" %>
+        </div>
+      <% end %>
+
+      <div class="form-group">
+        <label>Languages</label>
+        <div class="checkbox-grid">
+          <% Language.order(:name).each do |language| %>
+            <label class="checkbox-inline">
+              <%= check_box_tag "candidate_profile[language_ids][]", language.id,
+                    profile.language_ids.include?(language.id), id: nil %>
+              <%= language.name %>
+            </label>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <%# 2. Job preferences %>
+  <div class="panel">
+    <div class="panel-heading">2. Job preferences</div>
+    <div class="panel-body">
+      <div class="form-group">
+        <%= form.label :job_function_id, "Desired job function" %>
+        <%= extraction_badge(profile, :job_function) %>
+        <select name="candidate_profile[job_function_id]" class="form-control"
+                data-profile-form-target="jobFunction"
+                data-action="change->profile-form#jobFunctionChanged">
+          <option value="">— select —</option>
+          <% JobFunction.order(:name).each do |jf| %>
+            <option value="<%= jf.id %>" <%= "selected" if profile.job_function_id == jf.id %>
+                    data-requires-big="<%= jf.requires_big %>"
+                    data-clinical="<%= jf.clinical %>"
+                    data-skill-group="<%= jf.skill_group_id %>">
+              <%= jf.name %>
+            </option>
+          <% end %>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Preferred regions</label>
+        <div class="checkbox-grid">
+          <% Region.order(:name).each do |region| %>
+            <label class="checkbox-inline">
+              <%= check_box_tag "candidate_profile[region_ids][]", region.id,
+                    profile.region_ids.include?(region.id), id: nil %>
+              <%= region.name %>
+            </label>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <%= form.label :max_travel_time, "Maximum travel time (minutes)" %>
+        <%= form.number_field :max_travel_time, class: "form-control" %>
+      </div>
+
+      <div class="form-group">
+        <label>Transport type</label>
+        <div class="checkbox-grid">
+          <% { "bike" => "Bike", "scooter" => "Scooter", "public_transport" => "Public transport", "car" => "Car" }.each do |value, label| %>
+            <label class="checkbox-inline">
+              <%= check_box_tag "candidate_profile[transport_types][]", value,
+                    profile.transport_types.include?(value), id: nil %>
+              <%= label %>
+            </label>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <%= form.label :search_status %>
+        <%= form.select :search_status, CandidateProfile.search_statuses.keys.map { |s| [s.humanize, s] },
+              { include_blank: "— select —" }, class: "form-control" %>
+      </div>
+
+      <div class="form-group">
+        <%= form.label :reason_for_looking, "Reason for looking" %>
+        <%= form.text_area :reason_for_looking, rows: 2, class: "form-control" %>
+      </div>
+    </div>
+  </div>
+
+  <%# 3. Employment & compensation %>
+  <div class="panel">
+    <div class="panel-heading">3. Employment &amp; compensation</div>
+    <div class="panel-body">
+      <div class="form-group">
+        <label>Desired employment type</label>
+        <div class="checkbox-grid">
+          <% EmploymentType.order(:name).each do |et| %>
+            <label class="checkbox-inline">
+              <%= check_box_tag "candidate_profile[employment_type_ids][]", et.id,
+                    profile.employment_type_ids.include?(et.id), id: nil,
+                    data: { "profile-form-target": "employmentType", key: et.key },
+                    "data-action": "change->profile-form#employmentChanged" %>
+              <%= et.name %>
+            </label>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="form-group" data-profile-form-target="salarySection">
+        <%= form.label :desired_salary, "Desired gross monthly salary (€)" %>
+        <%= form.number_field :desired_salary, step: :any, class: "form-control" %>
+      </div>
+
+      <div class="form-group" data-profile-form-target="percentageSection">
+        <%= form.label :desired_percentage, "Desired percentage (%)" %>
+        <%= form.number_field :desired_percentage, min: 0, max: 100, class: "form-control" %>
+      </div>
+
+      <div class="form-group" data-profile-form-target="revenueSection">
+        <%= form.label :average_daily_revenue, "Average daily revenue (€)" %>
+        <%= form.number_field :average_daily_revenue, step: :any, class: "form-control" %>
+      </div>
+
+      <div data-profile-form-target="bigSection">
+        <div class="form-group">
+          <%= form.label :big_registration_status, "BIG registration status" %>
+          <%= form.select :big_registration_status,
+                CandidateProfile.big_registration_statuses.keys.map { |s| [s.sub("big_", "").humanize, s] },
+                { include_blank: "— select —" }, class: "form-control" %>
+        </div>
+        <div class="form-group">
+          <%= form.label :big_number, "BIG number" %> <%= extraction_badge(profile, :big_number) %>
+          <%= form.text_field :big_number, class: "form-control" %>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <%= form.label :years_experience, "Years of combined dental experience" %>
+        <%= extraction_badge(profile, :years_experience) %>
+        <%= form.number_field :years_experience, min: 0, class: "form-control" %>
+      </div>
+    </div>
+  </div>
+
+  <%# 4. Education %>
+  <div class="panel" data-controller="nested-form">
+    <div class="panel-heading">4. Education</div>
+    <div class="panel-body">
+      <div data-nested-form-target="items">
+        <%= form.fields_for :educations do |edu| %>
+          <%= render "education_fields", f: edu %>
+        <% end %>
+      </div>
+      <template data-nested-form-target="template">
+        <%= form.fields_for :educations, CandidateProfile.new.educations.build,
+              child_index: "NEW_RECORD" do |edu| %>
+          <%= render "education_fields", f: edu %>
+        <% end %>
+      </template>
+      <button type="button" class="btn btn-default" data-action="nested-form#add">+ Add education</button>
+    </div>
+  </div>
+
+  <%# 5. Work experience %>
+  <div class="panel" data-controller="nested-form">
+    <div class="panel-heading">5. Work experience</div>
+    <div class="panel-body">
+      <div data-nested-form-target="items">
+        <%= form.fields_for :work_experiences do |exp| %>
+          <%= render "work_experience_fields", f: exp %>
+        <% end %>
+      </div>
+      <template data-nested-form-target="template">
+        <%= form.fields_for :work_experiences, CandidateProfile.new.work_experiences.build,
+              child_index: "NEW_RECORD" do |exp| %>
+          <%= render "work_experience_fields", f: exp %>
+        <% end %>
+      </template>
+      <button type="button" class="btn btn-default" data-action="nested-form#add">+ Add work experience</button>
+    </div>
+  </div>
+
+  <%# 6. Skills %>
+  <div class="panel">
+    <div class="panel-heading">6. Skills</div>
+    <div class="panel-body">
+      <p class="text-muted">Relevant skills appear once you pick a job function above.</p>
+      <% SkillGroup.order(:name).includes(:skills).each do |group| %>
+        <div data-profile-form-target="skillGroup" data-group-id="<%= group.id %>" style="display:none;">
+          <strong><%= group.name %></strong>
+          <div class="checkbox-grid">
+            <% group.skills.order(:name).each do |skill| %>
+              <label class="checkbox-inline">
+                <%= check_box_tag "candidate_profile[skill_ids][]", skill.id,
+                      profile.skill_ids.include?(skill.id), id: nil %>
+                <%= skill.name %>
+              </label>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+
+      <% custom = profile.candidate_skills.where(skill_id: nil) %>
+      <% if custom.any? %>
+        <p style="margin-top:10px;"><strong>From your CV (for recruiter review):</strong>
+          <%= custom.map(&:custom_name).join(", ") %></p>
+      <% end %>
+    </div>
+  </div>
+
+  <%# 7. Availability %>
+  <div class="panel">
+    <div class="panel-heading">7. Availability</div>
+    <div class="panel-body">
+      <div class="form-group">
+        <label>Available working days</label>
+        <div class="checkbox-grid">
+          <% %w[Monday Tuesday Wednesday Thursday Friday Saturday Sunday].each do |day| %>
+            <label class="checkbox-inline">
+              <%= check_box_tag "candidate_profile[available_days][]", day.downcase,
+                    profile.available_days.include?(day.downcase), id: nil %>
+              <%= day %>
+            </label>
+          <% end %>
+        </div>
+      </div>
+      <div class="form-group">
+        <%= form.label :available_from %>
+        <%= form.date_field :available_from, class: "form-control" %>
+      </div>
+      <div class="form-group">
+        <%= form.label :notice_period %>
+        <%= form.text_field :notice_period, class: "form-control" %>
+      </div>
+    </div>
+  </div>
+
+  <%# 8. Additional information %>
+  <div class="panel">
+    <div class="panel-heading">8. Additional information</div>
+    <div class="panel-body">
+      <div class="form-group">
+        <%= form.label :professional_summary %> <%= extraction_badge(profile, :professional_summary) %>
+        <%= form.text_area :professional_summary, rows: 4, class: "form-control" %>
+      </div>
+      <div class="form-group">
+        <%= form.label :motivation, "Motivation for employer" %>
+        <%= form.text_area :motivation, rows: 3, class: "form-control" %>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <%= form.submit "Save progress", class: "btn btn-default btn-lg" %>
+    <%= form.submit "Complete profile", name: "complete", value: "1", class: "btn btn-primary btn-lg" %>
+  </div>
+<% end %>

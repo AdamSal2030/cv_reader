@@ -1,0 +1,44 @@
+<% content_for :title, "Add candidate — DentLink Admin" %>
+<%= render "admin/nav" %>
+
+<p><%= link_to "← Back to candidates", admin_candidates_path %></p>
+<h1>Add a candidate</h1>
+
+<div class="panel">
+  <div class="panel-body">
+    <p class="text-muted">
+      Create a candidate and email them an invitation to set their password and
+      complete their own profile.
+    </p>
+
+    <%= form_with url: admin_candidates_path, method: :post do |f| %>
+      <div class="form-group">
+        <%= f.label :email %> <span class="text-muted">(required)</span>
+        <%= f.email_field :email, class: "form-control", required: true %>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <%= f.label :first_name %>
+          <%= f.text_field :first_name, class: "form-control" %>
+        </div>
+        <div class="form-group">
+          <%= f.label :last_name %>
+          <%= f.text_field :last_name, class: "form-control" %>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <%= f.label :city %>
+          <%= f.text_field :city, class: "form-control" %>
+        </div>
+        <div class="form-group">
+          <%= f.label :job_function_key, "Job function" %>
+          <%= f.select :job_function_key,
+                JobFunction.order(:name).map { |jf| [jf.name, jf.key] },
+                { include_blank: "—" }, class: "form-control" %>
+        </div>
+      </div>
+      <%= f.submit "Send invitation", class: "btn btn-primary btn-lg" %>
+    <% end %>
+  </div>
+</div>

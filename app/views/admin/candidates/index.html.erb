@@ -1,0 +1,72 @@
+<% content_for :title, "Candidates — DentLink Admin" %>
+<%= render "admin/nav" %>
+
+<h1>Candidates</h1>
+
+<p>
+  <%= link_to "+ Add candidate", new_admin_candidate_path, class: "btn btn-primary" %>
+  <%= link_to "Import CSV", new_admin_candidate_import_path, class: "btn btn-default" %>
+</p>
+
+<div class="panel">
+  <div class="panel-body">
+    <%= form_with url: admin_candidates_path, method: :get, data: { turbo: false } do |f| %>
+      <div class="form-row">
+        <div class="form-group">
+          <%= f.label :q, "Search (name, email, city)" %>
+          <%= f.text_field :q, value: params[:q], class: "form-control" %>
+        </div>
+        <div class="form-group">
+          <%= f.label :job_function_id, "Job function" %>
+          <%= f.select :job_function_id,
+                JobFunction.order(:name).map { |jf| [jf.name, jf.id] },
+                { include_blank: "Any", selected: params[:job_function_id] }, class: "form-control" %>
+        </div>
+        <div class="form-group">
+          <%= f.label :skill_id, "Skill" %>
+          <%= f.select :skill_id,
+                Skill.order(:name).map { |s| [s.name, s.id] },
+                { include_blank: "Any", selected: params[:skill_id] }, class: "form-control" %>
+        </div>
+        <div class="form-group">
+          <%= f.label :region_id, "Region" %>
+          <%= f.select :region_id,
+                Region.order(:name).map { |r| [r.name, r.id] },
+                { include_blank: "Any", selected: params[:region_id] }, class: "form-control" %>
+        </div>
+        <div class="form-group">
+          <%= f.label :status, "Status" %>
+          <%= f.select :status,
+                CandidateProfile.onboarding_statuses.keys.map { |s| [s.humanize, s] },
+                { include_blank: "Any", selected: params[:status] }, class: "form-control" %>
+        </div>
+      </div>
+      <%= f.submit "Filter", class: "btn btn-primary" %>
+      <%= link_to "Reset", admin_candidates_path, class: "btn btn-default" %>
+    <% end %>
+  </div>
+</div>
+
+<p class="text-muted"><%= pluralize(@candidates.size, "candidate") %></p>
+
+<table class="table">
+  <thead>
+    <tr><th>Name</th><th>Email</th><th>City</th><th>Job function</th><th>Exp.</th><th>Status</th><th></th></tr>
+  </thead>
+  <tbody>
+    <% @candidates.each do |candidate| %>
+      <tr>
+        <td><%= candidate.display_name %></td>
+        <td><%= candidate.email %></td>
+        <td><%= candidate.city %></td>
+        <td><%= candidate.job_function&.name %></td>
+        <td><%= candidate.years_experience %></td>
+        <td><%= candidate.onboarding_status.humanize %></td>
+        <td><%= link_to "View", admin_candidate_path(candidate) %></td>
+      </tr>
+    <% end %>
+    <% if @candidates.empty? %>
+      <tr><td colspan="7" class="text-muted">No candidates match these filters.</td></tr>
+    <% end %>
+  </tbody>
+</table>

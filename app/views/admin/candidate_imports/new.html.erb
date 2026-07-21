@@ -1,0 +1,22 @@
+<% content_for :title, "Import candidates — DentLink Admin" %>
+<%= render "admin/nav" %>
+
+<p><%= link_to "← Back to candidates", admin_candidates_path %></p>
+<h1>Import candidates from CSV</h1>
+
+<div class="panel">
+  <div class="panel-body">
+    <p class="text-muted">
+      Upload a CSV with a header row and these columns:
+      <code>email, first_name, last_name, city, job_function_key</code>.
+      Each new candidate is emailed an invitation to set their password.
+    </p>
+
+    <%= form_with url: admin_candidate_import_path, method: :post do |f| %>
+      <div class="form-group">
+        <%= f.file_field :file, accept: ".csv,text/csv", class: "form-control" %>
+      </div>
+      <%= f.submit "Import &amp; invite".html_safe, class: "btn btn-primary btn-lg" %>
+    <% end %>
+  </div>
+</div>

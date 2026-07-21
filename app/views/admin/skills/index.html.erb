@@ -1,0 +1,26 @@
+<% content_for :title, "Skills overview — DentLink Admin" %>
+<%= render "admin/nav" %>
+
+<h1>Skills overview</h1>
+<p class="text-muted">How many candidates have each skill. Click a count to see them.</p>
+
+<table class="table">
+  <thead>
+    <tr><th>Skill</th><th>Group</th><th>Candidates</th></tr>
+  </thead>
+  <tbody>
+    <% @skills.each do |skill| %>
+      <tr>
+        <td><%= skill.name %></td>
+        <td><%= skill.skill_group.name %></td>
+        <td>
+          <% if skill.candidates_count.positive? %>
+            <%= link_to skill.candidates_count, admin_candidates_path(skill_id: skill.id) %>
+          <% else %>
+            0
+          <% end %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

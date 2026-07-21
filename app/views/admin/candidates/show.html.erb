@@ -1,0 +1,79 @@
+<% content_for :title, "#{@candidate.display_name} — DentLink Admin" %>
+<%= render "admin/nav" %>
+
+<p><%= link_to "← Back to candidates", admin_candidates_path %></p>
+<h1><%= @candidate.display_name %></h1>
+
+<div class="panel">
+  <div class="panel-heading">Personal &amp; preferences</div>
+  <div class="panel-body">
+    <dl class="detail">
+      <dt>Email</dt><dd><%= @candidate.email %></dd>
+      <dt>Phone</dt><dd><%= @candidate.phone %></dd>
+      <dt>Location</dt><dd><%= [@candidate.city, @candidate.country].compact_blank.join(", ") %></dd>
+      <dt>Desired function</dt><dd><%= @candidate.job_function&.name %></dd>
+      <dt>Search status</dt><dd><%= @candidate.search_status&.humanize %></dd>
+      <dt>Years experience</dt><dd><%= @candidate.years_experience %></dd>
+      <dt>Preferred regions</dt><dd><%= @candidate.regions.map(&:name).join(", ").presence || "—" %></dd>
+      <dt>Employment types</dt><dd><%= @candidate.employment_types.map(&:name).join(", ").presence || "—" %></dd>
+      <dt>Available from</dt><dd><%= @candidate.available_from %></dd>
+      <dt>Available days</dt><dd><%= @candidate.available_days.map(&:humanize).join(", ").presence || "—" %></dd>
+      <dt>BIG status</dt><dd><%= @candidate.big_registration_status&.sub("big_", "")&.humanize %> <%= @candidate.big_number %></dd>
+      <dt>Languages</dt><dd><%= @candidate.languages.map(&:name).join(", ").presence || "—" %></dd>
+    </dl>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-heading">Skills</div>
+  <div class="panel-body">
+    <%= @candidate.skills.map(&:name).join(", ").presence || "—" %>
+    <% custom = @candidate.candidate_skills.where(skill_id: nil).map(&:custom_name) %>
+    <% if custom.any? %>
+      <p class="text-muted">From CV (unmatched): <%= custom.join(", ") %></p>
+    <% end %>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-heading">Work experience</div>
+  <div class="panel-body">
+    <% @candidate.work_experiences.each do |exp| %>
+      <p>
+        <strong><%= exp.job_title %></strong> — <%= exp.company_name %>
+        <span class="text-muted">(<%= exp.start_date %>–<%= exp.current_job? ? "present" : exp.end_date %>)</span><br>
+        <%= exp.responsibilities %>
+      </p>
+    <% end %>
+    <% if @candidate.work_experiences.empty? %><span class="text-muted">—</span><% end %>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-heading">Education</div>
+  <div class="panel-body">
+    <% @candidate.educations.each do |edu| %>
+      <p><strong><%= edu.study %></strong> — <%= edu.institution %>
+        <span class="text-muted">(<%= edu.level&.upcase %>, <%= edu.start_date %>–<%= edu.end_date %>)</span></p>
+    <% end %>
+    <% if @candidate.educations.empty? %><span class="text-muted">—</span><% end %>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-heading">Additional</div>
+  <div class="panel-body">
+    <p><strong>Summary:</strong> <%= @candidate.professional_summary.presence || "—" %></p>
+    <p><strong>Motivation:</strong> <%= @candidate.motivation.presence || "—" %></p>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-heading">Internal notes <span class="text-muted">(recruiter only — not visible to the candidate)</span></div>
+  <div class="panel-body">
+    <%= form_with model: @candidate, url: admin_candidate_path(@candidate), method: :patch do |f| %>
+      <%= f.text_area :internal_notes, rows: 4, class: "form-control" %>
+      <%= f.submit "Save notes", class: "btn btn-primary", style: "margin-top: 10px;" %>
+    <% end %>
+  </div>
+</div>

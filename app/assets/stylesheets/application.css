@@ -38,6 +38,8 @@ h2 { font-size: 22px; }
 .navbar-brand { font-size: 18px; font-weight: bold; color: #555; }
 .navbar-brand:hover { text-decoration: none; color: #333; }
 .navbar-nav a { margin-left: 15px; color: #777; }
+.navbar-nav { display: flex; align-items: center; }
+.navbar-email { color: #777; margin-right: 12px; font-size: 13px; }
 
 .container {
   max-width: 960px;
@@ -128,3 +130,43 @@ textarea.form-control { height: auto; }
 .dropzone-input { display: none; }
 .consent-label { font-weight: normal; }
 .consent-label input { margin-right: 6px; }
+
+/* Review form */
+.badge {
+  display: inline-block;
+  padding: 2px 7px;
+  font-size: 11px;
+  border-radius: 3px;
+  vertical-align: middle;
+}
+.badge-extracted { background-color: #dff0d8; color: #3c763d; }
+.badge-check { background-color: #fcf8e3; color: #8a6d3b; }
+.badge-missing { background-color: #f2dede; color: #a94442; }
+
+.checkbox-grid { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.checkbox-inline { font-weight: normal; }
+.checkbox-inline input { margin-right: 5px; }
+
+.form-row { display: flex; gap: 15px; flex-wrap: wrap; }
+.form-row .form-group { flex: 1; min-width: 160px; }
+
+.nested-item { padding-top: 5px; }
+.form-actions { margin: 20px 0 40px; }
+.form-actions .btn { margin-right: 8px; }
+
+/* Admin */
+.admin-nav {
+  background-color: #eee;
+  padding: 10px 15px;
+  border-radius: 4px;
+  margin-bottom: 20px;
+}
+.admin-nav a { margin-left: 15px; }
+
+.table { width: 100%; border-collapse: collapse; background-color: #fff; }
+.table th, .table td { padding: 8px 10px; border-bottom: 1px solid #ddd; text-align: left; }
+.table thead th { border-bottom: 2px solid #ddd; background-color: #f5f5f5; }
+
+.detail { display: grid; grid-template-columns: 190px 1fr; }
+.detail dt { font-weight: bold; padding: 4px 0; }
+.detail dd { padding: 4px 0; margin: 0; }

@@ -23,4 +23,10 @@ class User < ApplicationRecord
   validates :email_address, presence: true, uniqueness: true,
                             format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :password, length: { minimum: 8 }, allow_nil: true
+
+  # Invitation link for recruiter-sourced candidates. Tied to password_salt, so
+  # the token stops working once the candidate sets their own password.
+  generates_token_for :invitation, expires_in: 2.weeks do
+    password_salt&.last(10)
+  end
 end

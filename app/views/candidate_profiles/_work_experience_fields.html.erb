@@ -1,0 +1,34 @@
+<div class="nested-item" data-nested-form-target="item">
+  <%= f.hidden_field :_destroy %>
+  <div class="form-row">
+    <div class="form-group">
+      <%= f.label :job_title %>
+      <%= f.text_field :job_title, class: "form-control" %>
+    </div>
+    <div class="form-group">
+      <%= f.label :company_name %>
+      <%= f.text_field :company_name, class: "form-control" %>
+    </div>
+  </div>
+  <div class="form-group">
+    <%= f.label :responsibilities %>
+    <%= f.text_area :responsibilities, rows: 2, class: "form-control" %>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <%= f.label :start_date %>
+      <%= f.date_field :start_date, class: "form-control" %>
+    </div>
+    <div class="form-group">
+      <%= f.label :end_date %>
+      <%= f.date_field :end_date, class: "form-control" %>
+    </div>
+    <div class="form-group">
+      <label class="checkbox-inline" style="margin-top: 28px;">
+        <%= f.check_box :current_job %> Current job
+      </label>
+    </div>
+  </div>
+  <button type="button" class="btn btn-default btn-sm" data-action="nested-form#remove">Remove</button>
+  <hr>
+</div>

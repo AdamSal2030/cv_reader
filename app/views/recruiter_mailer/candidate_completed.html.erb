@@ -1,0 +1,13 @@
+<h2>New candidate profile completed</h2>
+
+<p>A candidate has finished onboarding on DentLink.</p>
+
+<ul>
+  <li><strong>Name:</strong> <%= @profile.display_name %></li>
+  <li><strong>Email:</strong> <%= @profile.email %></li>
+  <li><strong>Phone:</strong> <%= @profile.phone %></li>
+  <li><strong>City:</strong> <%= @profile.city %></li>
+  <li><strong>Desired function:</strong> <%= @profile.job_function&.name %></li>
+  <li><strong>Years of experience:</strong> <%= @profile.years_experience %></li>
+  <li><strong>Skills:</strong> <%= @profile.candidate_skills.count %></li>
+</ul>
