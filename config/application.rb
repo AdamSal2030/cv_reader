@@ -23,5 +23,15 @@ module CvReader
     #
     # config.time_zone = "Central Time (US & Canada)"
     # config.eager_load_paths << Rails.root.join("extras")
+
+    # Generators use RSpec + FactoryBot, and skip view/helper/routing specs.
+    config.generators do |g|
+      g.test_framework :rspec,
+                       fixtures: true,
+                       view_specs: false,
+                       helper_specs: false,
+                       routing_specs: false
+      g.factory_bot dir: "spec/factories"
+    end
   end
 end
