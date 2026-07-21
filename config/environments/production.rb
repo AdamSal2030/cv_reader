@@ -54,11 +54,14 @@ Rails.application.configure do
   config.active_job.queue_adapter = :async
 
   # Mailer — configured from env vars (no secrets in the repo). Links in emails
-  # use APP_HOST (set this to your Railway domain).
-  config.action_mailer.raise_delivery_errors = false
+  # use APP_HOST. Set RAISE_DELIVERY_ERRORS=true to surface delivery errors in logs.
+  config.action_mailer.raise_delivery_errors = ENV["RAISE_DELIVERY_ERRORS"] == "true"
   config.action_mailer.default_url_options = { host: ENV.fetch("APP_HOST", "localhost") }
 
-  if ENV["SMTP_ADDRESS"].present?
+  if ENV["RESEND_API_KEY"].present?
+    # Resend over HTTPS — preferred (works where SMTP ports are blocked, e.g. Railway).
+    config.action_mailer.delivery_method = :resend
+  elsif ENV["SMTP_ADDRESS"].present?
     config.action_mailer.delivery_method = :smtp
     config.action_mailer.smtp_settings = {
       address: ENV["SMTP_ADDRESS"],
@@ -69,8 +72,7 @@ Rails.application.configure do
       enable_starttls_auto: true
     }
   else
-    # No mail service configured yet — don't attempt real delivery (this is what
-    # caused the localhost:25 connection error). Set the SMTP_* env vars to enable email.
+    # No mail service configured — don't attempt real delivery.
     config.action_mailer.delivery_method = :test
   end
 
